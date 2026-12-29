@@ -1,22 +1,15 @@
-import { router, promptAction } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   ActionProperty,
   ActionPropertyMeta,
   AutomationRule,
   CompareOp,
-  DeviceKind,
   DeviceState,
   FieldKey,
   FieldMeta,
-  FIELD_METAS,
   MAX_ACTIONS,
   MAX_CONDITIONS,
-  MAX_PRIORITY,
-  MAX_RULE_NAME_LENGTH,
-  MIN_PRIORITY,
   MatchMode,
-  NUMERIC_OPERATOR_OPTIONS,
-  OperatorOption,
   RuleAction,
   RuleCondition,
   RuleEditorParams,
@@ -24,19 +17,23 @@ import {
   createDefaultCondition,
   findActionPropertyMeta,
   findFieldMeta,
-  getDeviceProperties,
   getLevelProperty
 } from '../domain/Models';
 import { SceneService } from '../domain/SceneService';
 import { SceneRuntime } from '../service/SceneRuntime';
-import { OptionChip } from '../components/OptionChip';
+import { RuleBasicsCard } from '../components/editor/RuleBasicsCard';
+import { ConditionEditorCard } from '../components/editor/ConditionEditorCard';
+import { ActionEditorCard } from '../components/editor/ActionEditorCard';
+import {
+  COLOR_FOREST,
+  COLOR_INK,
+  COLOR_MUTED,
+  COLOR_PAGE
+} from '../ui/Theme';
+import { showToastMessage } from '../ui/Feedback';
 
-const UIColorPage: string = '#F7F3EA';
-const UIColorCard: string = '#FFFDF8';
-const UIColorInk: string = '#203830';
-const UIColorMuted: string = '#8A867A';
-const UIColorForest: string = '#1E3A34';
-const UIColorAccent: string = '#E87556';
+const HILOG_DOMAIN: number = 0x5A51;
+const HILOG_TAG: string = 'ZhiQi';
 
 @Entry
 @Component
@@ -59,8 +56,16 @@ struct RuleEditorPage {
 
   aboutToAppear(): void {
     this.devices = this.runtime.snapshot.devices;
-    const params = router.getParams() as RuleEditorParams;
-    const requestedId: string = params !== undefined && params !== null ? params.ruleId : '';
+    let requestedId: string = '';
+    try {
+      const params = this.getUIContext().getRouter().getParams() as RuleEditorParams;
+      if (params !== undefined && params !== null && typeof params.ruleId === 'string') {
+        requestedId = params.ruleId;
+      }
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '读取规则编辑参数失败，按新建处理');
+      requestedId = '';
+    }
     let found: AutomationRule | null = null;
     if (requestedId.length > 0) {
       for (let i = 0; i < this.runtime.snapshot.rules.length; i++) {
@@ -87,10 +92,7 @@ struct RuleEditorPage {
   }
 
   private toast(message: string): void {
-    if (message.length === 0) {
-      return;
-    }
-    promptAction.showToast({ message: message, duration: 2200 });
+    showToastMessage(this.getUIContext(), message, 2200);
   }
 
   private initNew(): void {
@@ -154,23 +156,6 @@ struct RuleEditorPage {
       }
     }
     return null;
-  }
-
-  private conditionMeta(index: number): FieldMeta {
-    return findFieldMeta(this.conditions[index].field);
-  }
-
-  private actionDeviceKind(index: number): DeviceKind {
-    const device: DeviceState | null = this.findDevice(this.actions[index].deviceId);
-    return device !== null ? device.kind : DeviceKind.LIGHT;
-  }
-
-  private actionProperties(index: number): ActionProperty[] {
-    return getDeviceProperties(this.actionDeviceKind(index));
-  }
-
-  private actionMeta(index: number): ActionPropertyMeta {
-    return findActionPropertyMeta(this.actions[index].property);
   }
 
   private replaceCondition(index: number, next: RuleCondition): void {
@@ -424,7 +409,7 @@ struct RuleEditorPage {
         return;
       }
       this.toast(result.message);
-      router.back();
+      this.getUIContext().getRouter().back();
     } finally {
       this.saving = false;
     }
@@ -442,19 +427,19 @@ struct RuleEditorPage {
           .padding({ left: 15, right: 15 })
           .borderRadius(18)
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
         Text(this.editingId.length > 0 ? '编辑规则' : '新建规则')
           .fontSize(19)
           .fontWeight(FontWeight.Bold)
-          .fontColor(UIColorInk)
+          .fontColor(COLOR_INK)
           .margin({ left: 12 })
           .layoutWeight(1)
         Button('保存')
           .fontSize(12)
           .fontWeight(FontWeight.Bold)
           .fontColor('#FFFDF8')
-          .backgroundColor(UIColorForest)
+          .backgroundColor(COLOR_FOREST)
           .height(36)
           .padding({ left: 20, right: 20 })
           .borderRadius(18)
@@ -470,8 +455,8 @@ struct RuleEditorPage {
 
       if (!this.loaded) {
         Column() {
-          LoadingProgress().width(32).height(32).color(UIColorForest)
-          Text('正在读取规则…').fontSize(12).fontColor(UIColorMuted).margin({ top: 12 })
+          LoadingProgress().width(32).height(32).color(COLOR_FOREST)
+          Text('正在读取规则…').fontSize(12).fontColor(COLOR_MUTED).margin({ top: 12 })
         }
         .width('100%')
         .layoutWeight(1)
@@ -506,130 +491,28 @@ struct RuleEditorPage {
             }
 
             // 01 基本信息
-            Column() {
-              Text('01  基本信息')
-                .fontSize(12)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#486458')
-                .letterSpacing(1)
-                .margin({ bottom: 14 })
-              Text('规则名称')
-                .fontSize(11)
-                .fontColor('#8B8578')
-              TextInput({ placeholder: '给这条规则起个名字', text: this.ruleName })
-                .fontSize(14)
-                .fontColor(UIColorInk)
-                .placeholderColor('#A8A193')
-                .maxLength(MAX_RULE_NAME_LENGTH)
-                .backgroundColor('#F7F2E7')
-                .height(46)
-                .borderRadius(14)
-                .padding({ left: 12, right: 12 })
-                .margin({ top: 7 })
-                .onChange((value: string) => {
-                  this.ruleName = value;
-                  this.touch();
-                })
-
-              Row() {
-                Text('优先级')
-                  .fontSize(12)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor('#30483F')
-                Blank()
-                Text('P' + this.priority.toString())
-                  .fontSize(19)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor('#B7543D')
+            RuleBasicsCard({
+              ruleName: this.ruleName,
+              ruleEnabled: this.ruleEnabled,
+              matchMode: this.matchMode,
+              priority: this.priority,
+              onNameChange: (value: string) => {
+                this.ruleName = value;
+                this.touch();
+              },
+              onPriorityChange: (value: number) => {
+                this.priority = value;
+                this.touch();
+              },
+              onEnabledChange: (value: boolean) => {
+                this.ruleEnabled = value;
+                this.touch();
+              },
+              onMatchModeChange: (mode: MatchMode) => {
+                this.matchMode = mode;
+                this.touch();
               }
-              .width('100%')
-              .margin({ top: 16 })
-              .alignItems(VerticalAlign.Center)
-
-              Slider({
-                value: this.priority, min: MIN_PRIORITY, max: MAX_PRIORITY,
-                step: 1, style: SliderStyle.InSet
-              })
-                .width('100%')
-                .selectedColor(UIColorAccent)
-                .trackColor('#EDE5D7')
-                .blockColor('#FFFDF8')
-                .trackThickness(4)
-                .onChange((value: number) => {
-                  this.priority = Math.round(value);
-                  this.touch();
-                })
-
-              Row() {
-                Text('数值越大越优先，范围 ' + MIN_PRIORITY.toString() + '–' + MAX_PRIORITY.toString())
-                  .fontSize(10)
-                  .fontColor('#989284')
-                Blank()
-                Text('冲突时先占用设备')
-                  .fontSize(10)
-                  .fontColor('#B7543D')
-              }
-              .width('100%')
-              .margin({ top: -2, bottom: 8 })
-
-              Row() {
-                Column() {
-                  Text('启用规则')
-                    .fontSize(13)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor('#30483F')
-                  Text('启用状态下保存，会立即按当前环境评估一次')
-                    .fontSize(10)
-                    .fontColor('#989284')
-                    .margin({ top: 3 })
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-
-                Toggle({ type: ToggleType.Switch, isOn: this.ruleEnabled })
-                  .selectedColor('#E87556')
-                  .switchPointColor('#FFFDF8')
-                  .onChange((isOn: boolean) => {
-                    this.ruleEnabled = isOn;
-                    this.touch();
-                  })
-              }
-              .width('100%')
-              .padding({ top: 12 })
-              .alignItems(VerticalAlign.Center)
-
-              Text('条件组合方式')
-                .fontSize(11)
-                .fontColor('#8B8578')
-                .margin({ top: 16, bottom: 8 })
-
-              Flex({ wrap: FlexWrap.Wrap }) {
-                OptionChip({
-                  label: '全部满足（AND）',
-                  selected: this.matchMode === MatchMode.ALL,
-                  tint: UIColorForest,
-                  onTap: () => {
-                    this.matchMode = MatchMode.ALL;
-                    this.touch();
-                  }
-                })
-                OptionChip({
-                  label: '任一满足（OR）',
-                  selected: this.matchMode === MatchMode.ANY,
-                  tint: UIColorForest,
-                  onTap: () => {
-                    this.matchMode = MatchMode.ANY;
-                    this.touch();
-                  }
-                })
-              }
-              .width('100%')
-            }
-            .width('100%')
-            .padding(16)
-            .backgroundColor(UIColorCard)
-            .borderRadius(22)
-            .alignItems(HorizontalAlign.Start)
+            })
 
             // 02 条件
             Row() {
@@ -637,10 +520,10 @@ struct RuleEditorPage {
                 Text('02  条件')
                   .fontSize(20)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(UIColorInk)
+                  .fontColor(COLOR_INK)
                 Text('设置触发规则要监测的环境')
                   .fontSize(10)
-                  .fontColor(UIColorMuted)
+                  .fontColor(COLOR_MUTED)
                   .margin({ top: 3 })
               }
               .alignItems(HorizontalAlign.Start)
@@ -650,7 +533,7 @@ struct RuleEditorPage {
                 .fontSize(11)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.conditions.length < MAX_CONDITIONS ? '#FFFDF8' : '#A8A294')
-                .backgroundColor(this.conditions.length < MAX_CONDITIONS ? UIColorForest : '#E8E2D6')
+                .backgroundColor(this.conditions.length < MAX_CONDITIONS ? COLOR_FOREST : '#E8E2D6')
                 .height(34)
                 .padding({ left: 14, right: 14 })
                 .borderRadius(17)
@@ -662,18 +545,30 @@ struct RuleEditorPage {
             .margin({ top: 20, bottom: 10 })
             .alignItems(VerticalAlign.Center)
 
-            if (this.conditions.length > 0) {
-              this.ConditionEditor(0)
-            }
-            if (this.conditions.length > 1) {
-              this.ConditionEditor(1)
-            }
-            if (this.conditions.length > 2) {
-              this.ConditionEditor(2)
-            }
-            if (this.conditions.length > 3) {
-              this.ConditionEditor(3)
-            }
+            ForEach(this.conditions, (condition: RuleCondition, index: number) => {
+              ConditionEditorCard({
+                condition: condition,
+                index: index,
+                canRemove: this.conditions.length > 1,
+                onRemove: () => {
+                  this.removeCondition(index);
+                },
+                onFieldChange: (field: FieldKey) => {
+                  this.changeConditionField(index, field);
+                },
+                onOperatorChange: (operator: CompareOp) => {
+                  this.changeConditionOperator(index, operator);
+                },
+                onValueChange: (value: number) => {
+                  this.changeConditionValue(index, value);
+                },
+                onOccupiedChange: (occupied: boolean) => {
+                  this.changeConditionOccupied(index, occupied);
+                }
+              })
+            }, (condition: RuleCondition, index: number) =>
+              condition.id + '_' + index.toString() + '_' + condition.field + '_' + condition.operator + '_' +
+                condition.value.toString() + '_' + (this.conditions.length > 1 ? '1' : '0'))
 
             // 03 动作
             Row() {
@@ -681,10 +576,10 @@ struct RuleEditorPage {
                 Text('03  动作')
                   .fontSize(20)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(UIColorInk)
+                  .fontColor(COLOR_INK)
                 Text('条件满足后，要下发的设备指令')
                   .fontSize(10)
-                  .fontColor(UIColorMuted)
+                  .fontColor(COLOR_MUTED)
                   .margin({ top: 3 })
               }
               .alignItems(HorizontalAlign.Start)
@@ -694,7 +589,7 @@ struct RuleEditorPage {
                 .fontSize(11)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.actions.length < MAX_ACTIONS ? '#FFFDF8' : '#A8A294')
-                .backgroundColor(this.actions.length < MAX_ACTIONS ? UIColorForest : '#E8E2D6')
+                .backgroundColor(this.actions.length < MAX_ACTIONS ? COLOR_FOREST : '#E8E2D6')
                 .height(34)
                 .padding({ left: 14, right: 14 })
                 .borderRadius(17)
@@ -706,24 +601,31 @@ struct RuleEditorPage {
             .margin({ top: 20, bottom: 10 })
             .alignItems(VerticalAlign.Center)
 
-            if (this.actions.length > 0) {
-              this.ActionEditor(0)
-            }
-            if (this.actions.length > 1) {
-              this.ActionEditor(1)
-            }
-            if (this.actions.length > 2) {
-              this.ActionEditor(2)
-            }
-            if (this.actions.length > 3) {
-              this.ActionEditor(3)
-            }
-            if (this.actions.length > 4) {
-              this.ActionEditor(4)
-            }
-            if (this.actions.length > 5) {
-              this.ActionEditor(5)
-            }
+            ForEach(this.actions, (action: RuleAction, index: number) => {
+              ActionEditorCard({
+                action: action,
+                devices: this.devices,
+                index: index,
+                canRemove: this.actions.length > 1,
+                onRemove: () => {
+                  this.removeAction(index);
+                },
+                onDeviceChange: (deviceId: string) => {
+                  this.changeActionDevice(index, deviceId);
+                },
+                onPropertyChange: (property: ActionProperty) => {
+                  this.changeActionProperty(index, property);
+                },
+                onValueChange: (value: number) => {
+                  this.changeActionValue(index, value);
+                },
+                onPowerChange: (on: boolean) => {
+                  this.changeActionPower(index, on);
+                }
+              })
+            }, (action: RuleAction, index: number) =>
+              action.id + '_' + index.toString() + '_' + action.deviceId + '_' + action.property + '_' +
+                action.value.toString() + '_' + (this.actions.length > 1 ? '1' : '0'))
 
             Column() {
               Text('保存后会立即生效')
@@ -755,270 +657,6 @@ struct RuleEditorPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(UIColorPage)
-  }
-
-  @Builder
-  ConditionEditor(index: number) {
-    Column() {
-      Row() {
-        Text('条件 ' + (index + 1).toString())
-          .fontSize(11)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#8A7561')
-          .letterSpacing(0.5)
-        Blank()
-        if (this.conditions.length > 1) {
-          Text('移除')
-            .fontSize(11)
-            .fontColor('#B5523B')
-            .padding({ left: 8, right: 4, top: 2, bottom: 2 })
-            .onClick(() => {
-              this.removeCondition(index);
-            })
-        }
-      }
-      .width('100%')
-      .margin({ bottom: 10 })
-      .alignItems(VerticalAlign.Center)
-
-      Text('监测什么')
-        .fontSize(10)
-        .fontColor('#989284')
-
-      Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(FIELD_METAS, (meta: FieldMeta) => {
-          OptionChip({
-            label: meta.chipLabel,
-            selected: this.conditions[index].field === meta.key,
-            dense: true,
-            tint: UIColorForest,
-            onTap: () => {
-              this.changeConditionField(index, meta.key);
-            }
-          })
-        }, (meta: FieldMeta) => meta.key + '_' + (this.conditions[index].field === meta.key ? '1' : '0'))
-      }
-      .width('100%')
-      .margin({ top: 8 })
-
-      if (this.conditions[index].field !== FieldKey.OCCUPIED) {
-        Text('比较关系')
-          .fontSize(10)
-          .fontColor('#989284')
-
-        Flex({ wrap: FlexWrap.Wrap }) {
-          ForEach(NUMERIC_OPERATOR_OPTIONS, (option: OperatorOption) => {
-            OptionChip({
-              label: option.symbol,
-              selected: this.conditions[index].operator === option.operator,
-              dense: true,
-              tint: '#2D6B62',
-              onTap: () => {
-                this.changeConditionOperator(index, option.operator);
-              }
-            })
-          }, (option: OperatorOption) => option.operator + '_' + (this.conditions[index].operator === option.operator ? '1' : '0'))
-        }
-        .width('100%')
-        .margin({ top: 8 })
-
-        Row() {
-          Text(this.conditionMeta(index).label + '阈值')
-            .fontSize(11)
-            .fontColor('#54655C')
-          Blank()
-          Text(this.conditions[index].value.toString() + this.conditionMeta(index).unit)
-            .fontSize(19)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(UIColorInk)
-        }
-        .width('100%')
-        .margin({ top: 4 })
-        .alignItems(VerticalAlign.Center)
-
-        Slider({
-          value: this.conditions[index].value,
-          min: this.conditionMeta(index).min,
-          max: this.conditionMeta(index).max,
-          step: this.conditionMeta(index).step,
-          style: SliderStyle.InSet
-        })
-          .width('100%')
-          .selectedColor('#2D6B62')
-          .trackColor('#EDE5D7')
-          .blockColor('#FFFDF8')
-          .trackThickness(4)
-          .onChange((value: number) => {
-            this.changeConditionValue(index, value);
-          })
-      } else {
-        Text('人员状态')
-          .fontSize(10)
-          .fontColor('#989284')
-          .margin({ top: 4 })
-
-        Row() {
-          OptionChip({
-            label: '有人在家',
-            selected: this.conditions[index].value === 1,
-            dense: true,
-            tint: '#2D6B62',
-            onTap: () => {
-              this.changeConditionOccupied(index, true);
-            }
-          })
-          OptionChip({
-            label: '无人离家',
-            selected: this.conditions[index].value === 0,
-            dense: true,
-            tint: '#2D6B62',
-            onTap: () => {
-              this.changeConditionOccupied(index, false);
-            }
-          })
-        }
-        .width('100%')
-        .margin({ top: 8 })
-      }
-    }
-    .width('100%')
-    .padding(14)
-    .backgroundColor(UIColorCard)
-    .borderRadius(20)
-    .margin({ bottom: 10 })
-    .alignItems(HorizontalAlign.Start)
-  }
-
-  @Builder
-  ActionEditor(index: number) {
-    Column() {
-      Row() {
-        Text('动作 ' + (index + 1).toString())
-          .fontSize(11)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#8A7561')
-          .letterSpacing(0.5)
-        Blank()
-        if (this.actions.length > 1) {
-          Text('移除')
-            .fontSize(11)
-            .fontColor('#B5523B')
-            .padding({ left: 8, right: 4, top: 2, bottom: 2 })
-            .onClick(() => {
-              this.removeAction(index);
-            })
-        }
-      }
-      .width('100%')
-      .margin({ bottom: 10 })
-      .alignItems(VerticalAlign.Center)
-
-      Text('控制设备')
-        .fontSize(10)
-        .fontColor('#989284')
-
-      Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(this.devices, (device: DeviceState) => {
-          OptionChip({
-            label: device.name,
-            selected: this.actions[index].deviceId === device.id,
-            dense: true,
-            tint: UIColorForest,
-            onTap: () => {
-              this.changeActionDevice(index, device.id);
-            }
-          })
-        }, (device: DeviceState) => device.id + '_' + (this.actions[index].deviceId === device.id ? '1' : '0'))
-      }
-      .width('100%')
-      .margin({ top: 8 })
-
-      Text('执行属性')
-        .fontSize(10)
-        .fontColor('#989284')
-
-      Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(this.actionProperties(index), (property: ActionProperty) => {
-          OptionChip({
-            label: findActionPropertyMeta(property).label,
-            selected: this.actions[index].property === property,
-            dense: true,
-            tint: '#B9694F',
-            onTap: () => {
-              this.changeActionProperty(index, property);
-            }
-          })
-        }, (property: ActionProperty) => property + '_' + (this.actions[index].property === property ? '1' : '0'))
-      }
-      .width('100%')
-      .margin({ top: 8 })
-
-      if (this.actions[index].property === ActionProperty.POWER) {
-        Row() {
-          Text('开关值')
-            .fontSize(11)
-            .fontColor('#54655C')
-          Blank()
-          OptionChip({
-            label: '开启',
-            selected: this.actions[index].value === 1,
-            dense: true,
-            tint: UIColorForest,
-            onTap: () => {
-              this.changeActionPower(index, true);
-            }
-          })
-          OptionChip({
-            label: '关闭',
-            selected: this.actions[index].value === 0,
-            dense: true,
-            tint: '#B5523B',
-            onTap: () => {
-              this.changeActionPower(index, false);
-            }
-          })
-        }
-        .width('100%')
-        .margin({ top: 6 })
-        .alignItems(VerticalAlign.Center)
-      } else {
-        Row() {
-          Text(this.actionMeta(index).label)
-            .fontSize(11)
-            .fontColor('#54655C')
-          Blank()
-          Text(this.actions[index].value.toString() + this.actionMeta(index).unit)
-            .fontSize(19)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(UIColorInk)
-        }
-        .width('100%')
-        .margin({ top: 4 })
-        .alignItems(VerticalAlign.Center)
-
-        Slider({
-          value: this.actions[index].value,
-          min: this.actionMeta(index).min,
-          max: this.actionMeta(index).max,
-          step: this.actionMeta(index).step,
-          style: SliderStyle.InSet
-        })
-          .width('100%')
-          .selectedColor('#B9694F')
-          .trackColor('#EDE5D7')
-          .blockColor('#FFFDF8')
-          .trackThickness(4)
-          .onChange((value: number) => {
-            this.changeActionValue(index, value);
-          })
-      }
-    }
-    .width('100%')
-    .padding(14)
-    .backgroundColor(UIColorCard)
-    .borderRadius(20)
-    .margin({ bottom: 10 })
-    .alignItems(HorizontalAlign.Start)
+    .backgroundColor(COLOR_PAGE)
   }
 }

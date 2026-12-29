@@ -125,3 +125,32 @@ test('停用的高优先级规则不会占用设备', () => {
   assert.equal(plan.plannedActions[0].ruleId, 'r_low');
   assert.equal(plan.plannedActions[0].value, 60);
 });
+
+test('多规则仲裁回归：混合优先级按序排列，同优先级保持原始下标，停用规则不占位', () => {
+  const devices = fresh().devices;
+  const screen = fresh().devices[0].id;
+  const trigger = cond('c_reg', FieldKey.OCCUPIED, CompareOp.EQ, 1);
+  const offHighest = rule('r_off_highest', '停用最高', 99, false, MatchMode.ALL, [trigger],
+    [act('a_off', screen, ActionProperty.BRIGHTNESS, 10)]);
+  const lowA = rule('r_low_a', '低 A', 50, true, MatchMode.ALL, [trigger],
+    [act('a_low_a', screen, ActionProperty.BRIGHTNESS, 30)]);
+  const highA = rule('r_high_a', '高 A', 80, true, MatchMode.ALL, [trigger], [
+    act('a_high_a_power', screen, ActionProperty.POWER, 1),
+    act('a_high_a_brightness', screen, ActionProperty.BRIGHTNESS, 80)
+  ]);
+  const lowB = rule('r_low_b', '低 B', 50, true, MatchMode.ALL, [trigger],
+    [act('a_low_b', screen, ActionProperty.BRIGHTNESS, 60)]);
+  const highB = rule('r_high_b', '高 B', 80, true, MatchMode.ALL, [trigger],
+    [act('a_high_b', screen, ActionProperty.POWER, 0)]);
+
+  const plan = RuleEngine.plan(env(26, 55, 520, 15, true),
+    [offHighest, lowA, highA, lowB, highB], devices);
+  assert.deepEqual(plan.matchedRuleIds, ['r_high_a', 'r_high_b', 'r_low_a', 'r_low_b']);
+  // 高 A 先占用设备；同规则对同一设备的多个动作均生效。
+  assert.deepEqual(plan.plannedActions.map((action) => action.value), [1, 80]);
+  assert.deepEqual(plan.skippedActions.map((action) => action.ruleId),
+    ['r_high_b', 'r_low_a', 'r_low_b']);
+  for (const skipped of plan.skippedActions) {
+    assert.equal(skipped.blockedByRuleId, 'r_high_a');
+  }
+});

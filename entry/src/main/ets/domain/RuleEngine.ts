@@ -144,7 +144,7 @@ export class RuleEngine {
 
   /** 生成一次评估的执行计划：命中规则、将下发的动作、被优先级拦下的动作 */
   static plan(environment: EnvironmentState, rules: AutomationRule[], devices: DeviceState[]): EvaluationPlan {
-    const matched: AutomationRule[] = [];
+    const matched: IndexedRule[] = [];
     const deviceNameById: Map<string, string> = new Map<string, string>();
     for (let d = 0; d < devices.length; d++) {
       deviceNameById.set(devices[d].id, devices[d].name);
@@ -153,18 +153,16 @@ export class RuleEngine {
     for (let i = 0; i < rules.length; i++) {
       const rule: AutomationRule = rules[i];
       if (rule.enabled && conditionsMatch(rule, environment)) {
-        matched.push(rule);
+        matched.push({ rule: rule, index: i });
       }
     }
 
-    matched.sort((a: AutomationRule, b: AutomationRule): number => {
-      if (b.priority !== a.priority) {
-        return b.priority - a.priority;
+    matched.sort((a: IndexedRule, b: IndexedRule): number => {
+      if (b.rule.priority !== a.rule.priority) {
+        return b.rule.priority - a.rule.priority;
       }
-      // 同优先级时保持原数组顺序：使用显式索引查找，避免依赖引擎排序稳定性。
-      const ia: number = rules.indexOf(a);
-      const ib: number = rules.indexOf(b);
-      return ia - ib;
+      // 同优先级时按收集时记录的原始下标排序，避免在比较器中重复线性查找。
+      return a.index - b.index;
     });
 
     const matchedRuleIds: string[] = [];
@@ -175,7 +173,7 @@ export class RuleEngine {
     const deviceOwner: Map<string, AutomationRule> = new Map<string, AutomationRule>();
 
     for (let i = 0; i < matched.length; i++) {
-      const rule: AutomationRule = matched[i];
+      const rule: AutomationRule = matched[i].rule;
       matchedRuleIds.push(rule.id);
       matchedRuleNames.push(rule.name);
       for (let a = 0; a < rule.actions.length; a++) {
