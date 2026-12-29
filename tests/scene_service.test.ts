@@ -372,6 +372,36 @@ test('规则保存异常：非法规则、重名、同时间新建的 ID 冲突�
   assert.notEqual(second.snapshot.rules[7].id, second.snapshot.rules[6].id);
 });
 
+test('新建写入失败后的重试：回填已生成 id 后按编辑保存，不再报重名且规则数不增', () => {
+  const s = fresh();
+  const draft = rule('', '失败后重试', 20, false, MatchMode.ALL,
+    [cond('c_retry', FieldKey.TEMPERATURE, CompareOp.GT, 30)],
+    [act('a_retry', DEVICE_STUDY_LIGHT, ActionProperty.BRIGHTNESS, 50)]);
+  // 第一次保存已同步更新运行时内存，但页面尚未记住服务生成的 id。
+  const first = SceneService.saveRule(s, draft, NOW + 37);
+  assert.equal(first.ok, true);
+  const saved = first.snapshot.rules[first.snapshot.rules.length - 1];
+  assert.equal(saved.name, '失败后重试');
+  assert.equal(first.snapshot.rules.length, 7);
+
+  // 若仍以空 id 重试，服务会把它当作第二条同名规则而拒绝。
+  const duplicate = SceneService.saveRule(first.snapshot, draft, NOW + 38);
+  assert.equal(duplicate.ok, false);
+  assert.ok(duplicate.message.includes('规则名称已存在'));
+  assert.equal(duplicate.snapshot, first.snapshot);
+
+  // 页面回填真实 id 后，重试是原位更新同一条规则。
+  const retryDraft: AutomationRule = {
+    ...draft, id: saved.id, createdAt: saved.createdAt, updatedAt: NOW + 38
+  };
+  const retry = SceneService.saveRule(first.snapshot, retryDraft, NOW + 38);
+  assert.equal(retry.ok, true);
+  assert.equal(retry.snapshot.rules.length, first.snapshot.rules.length);
+  assert.equal(retry.snapshot.rules[6].id, saved.id);
+  assert.equal(retry.snapshot.rules[6].createdAt, saved.createdAt);
+  assert.equal(retry.snapshot.rules[6].updatedAt, NOW + 38);
+});
+
 test('启停规则：停用立即生效但不撤销动作；重复设置不变化；启用命中时立即执行', () => {
   const s = fresh();
   const noop = SceneService.toggleRule(s, RULE_HOME, true, NOW + 40);

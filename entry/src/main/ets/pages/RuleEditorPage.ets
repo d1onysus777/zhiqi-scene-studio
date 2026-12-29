@@ -51,6 +51,7 @@ struct RuleEditorPage {
   @State devices: DeviceState[] = [];
   @State loaded: boolean = false;
   @State errorText: string = '';
+  @State saving: boolean = false;
 
   private runtime: SceneRuntime = SceneRuntime.getInstance();
   private createdAt: number = 0;
@@ -386,33 +387,47 @@ struct RuleEditorPage {
   }
 
   private async saveDraft(): Promise<void> {
-    const now: number = Date.now();
-    const draft: AutomationRule = {
-      id: this.editingId,
-      name: this.ruleName,
-      enabled: this.ruleEnabled,
-      matchMode: this.matchMode,
-      priority: this.priority,
-      conditions: this.conditions,
-      actions: this.actions,
-      createdAt: this.createdAt,
-      updatedAt: now
-    };
-    const result = SceneService.saveRule(this.runtime.snapshot, draft, now);
-    if (!result.ok) {
-      this.errorText = result.message;
-      this.toast(result.message);
+    if (this.saving) {
       return;
     }
+    this.saving = true;
     try {
-      await this.runtime.commit(result.snapshot);
-    } catch (error) {
-      this.errorText = '写入本地存储失败，请稍后重试保存';
-      this.toast(this.errorText);
-      return;
+      const now: number = Date.now();
+      const draft: AutomationRule = {
+        id: this.editingId,
+        name: this.ruleName,
+        enabled: this.ruleEnabled,
+        matchMode: this.matchMode,
+        priority: this.priority,
+        conditions: this.conditions,
+        actions: this.actions,
+        createdAt: this.createdAt,
+        updatedAt: now
+      };
+      const result = SceneService.saveRule(this.runtime.snapshot, draft, now);
+      if (!result.ok) {
+        this.errorText = result.message;
+        this.toast(result.message);
+        return;
+      }
+      if (this.editingId.length === 0) {
+        // 新建时服务会把规则追加到末尾。先记住真实 id，写入失败后的重试才会按编辑处理。
+        const saved: AutomationRule = result.snapshot.rules[result.snapshot.rules.length - 1];
+        this.editingId = saved.id;
+        this.createdAt = saved.createdAt;
+      }
+      try {
+        await this.runtime.commit(result.snapshot);
+      } catch (error) {
+        this.errorText = '写入本地存储失败，请稍后重试保存';
+        this.toast(this.errorText);
+        return;
+      }
+      this.toast(result.message);
+      router.back();
+    } finally {
+      this.saving = false;
     }
-    this.toast(result.message);
-    router.back();
   }
 
   build() {
@@ -443,6 +458,8 @@ struct RuleEditorPage {
           .height(36)
           .padding({ left: 20, right: 20 })
           .borderRadius(18)
+          .enabled(!this.saving)
+          .opacity(this.saving ? 0.55 : 1)
           .onClick(() => {
             this.saveDraft();
           })
