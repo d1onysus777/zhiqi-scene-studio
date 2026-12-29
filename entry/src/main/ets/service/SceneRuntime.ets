@@ -2,6 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { AppSnapshot } from '../domain/Models';
 import { SceneService } from '../domain/SceneService';
 import { SnapshotCodec, SnapshotDecodeResult } from '../domain/SnapshotCodec';
+import { SnapshotWriteQueue } from '../domain/SnapshotWriteQueue';
 import { PreferencesRepository } from './PreferencesRepository';
 
 /**
@@ -13,6 +14,7 @@ import { PreferencesRepository } from './PreferencesRepository';
 export class SceneRuntime {
   private static instance: SceneRuntime | null = null;
   private repository: PreferencesRepository | null = null;
+  private writeQueue: SnapshotWriteQueue | null = null;
   private initialized: boolean = false;
 
   snapshot: AppSnapshot = SceneService.createDefault();
@@ -33,6 +35,9 @@ export class SceneRuntime {
     this.initialized = true;
     const repository: PreferencesRepository = new PreferencesRepository(context);
     this.repository = repository;
+    this.writeQueue = new SnapshotWriteQueue((payload: string): Promise<void> => {
+      return repository.saveRaw(payload);
+    });
     this.notice = '';
     try {
       const raw: string = await repository.loadRaw();
@@ -57,9 +62,9 @@ export class SceneRuntime {
   commit(next: AppSnapshot): Promise<void> {
     this.snapshot = next;
     this.revision++;
-    if (this.repository === null) {
+    if (this.repository === null || this.writeQueue === null) {
       return Promise.resolve();
     }
-    return this.repository.saveRaw(SnapshotCodec.encode(next));
+    return this.writeQueue.enqueue(SnapshotCodec.encode(next));
   }
 }
