@@ -1,0 +1,14 @@
+{
+  "name": "zhiqi-scene-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "栖居 · 智能场景工坊 —— 纯业务逻辑的 Node 测试桩（应用本体由 DevEco Studio 构建）",
+  "scripts": {
+    "build:tests": "tsc -p tsconfig.test.json",
+    "test": "npm run build:tests && node --test --test-reporter=spec .test-build/tests/all.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

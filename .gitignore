@@ -1,0 +1,24 @@
+# DevEco / HarmonyOS build outputs
+/oh_modules/
+/.idea/
+/.hvigor/
+/build/
+/entry/build/
+/entry/oh_modules/
+/entry/.preview/
+/local.properties
+*.hap
+*.hsp
+*.app
+*.har
+# Keep the small, unsigned debug HAP used for emulator verification as a deliverable.
+!docs/build/entry-default-unsigned.hap
+
+# Local test toolchain
+/node_modules/
+/.test-build/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "栖居 · 智能场景工坊"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "栖居智能场景沙盘"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "栖居"
+    }
+  ]
+}
