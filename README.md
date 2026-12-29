@@ -11,10 +11,12 @@
   <b>让规则，住进生活。</b>
 </p>
 
-> **仓库状态说明（提交前请先读）**  
+> **仓库状态：已发布并完成核验**  
+> GitHub 公开仓库：**https://github.com/d1onysus777/zhiqi-scene-studio** ｜ 本人账号：**d1onysus777**
+>
 > 已在 **DevEco Studio 26.0.1.450** 中通过工程自带 Hvigor 真实编译打包（`BUILD SUCCESSFUL`），并在 **HarmonyOS 5.0.5(17) 手机模拟器**（Mate 90 Pro，1280×2832）安装运行，完成总览、规则、规则编辑、沙盘预设、优先级日志、手动控制、规则启停、新建规则、边界校验、重置确认与**强制停止后重启数据恢复**的真实走查；16 张实拍截图在 [`docs/screenshots/`](docs/screenshots/README.md)，真实模拟器屏幕帧录制的演示视频为 [`docs/demo/demo.mp4`](docs/demo/demo.mp4)（约77秒，低帧率约2.1fps、无配音），运行记录见 [实机运行与问题修复记录](docs/实机运行与问题修复记录.md)。
 >
-> **仍需本人完成**：发布到本人 GitHub 账号并填写真实 Commit 哈希、用户名、仓库 URL，录入学习通答案处并同步报告/README。本仓库未伪造任何 Git 提交、截图或真机结果；模拟器视频为实际屏幕帧，并非商业级高帧率录屏或真机录像。
+> 本仓库由本人 GitHub 账号 `d1onysus777` 提交并推送，GitHub Author 已关联到该账号；个人报告已填入真实仓库 URL、账号与五条功能/文档提交短哈希。未伪造 Git 提交、截图或真机结果；模拟器视频为实际屏幕帧，并非商业级高帧率录屏或真机录像。
 
 ---
 
@@ -61,8 +63,8 @@
 | 姓名 / 学号 | 王遨攀 / 20240611225 |
 | 学院 / 专业 / 班级 | 信息工程学院 / 物联网工程（华为班） / 24物联1 |
 | 指导教师 | 王旗 |
-| GitHub 账号 | `【待补：本人 GitHub 用户名】` |
-| GitHub 仓库 | `【待补：完整仓库 URL，须与学习通答案处一致】` |
+| GitHub 账号 | **d1onysus777** |
+| GitHub 仓库 | **https://github.com/d1onysus777/zhiqi-scene-studio** |
 | 实际开发环境 | DevEco Studio 26.0.1.450（内置 HarmonyOS SDK API 26.0.1.130，Hvigor 6.26.22）；工程目标 `compatibleSdkVersion=5.0.5(17)`；实际运行模拟器 HarmonyOS 5.0.5(17) | 
 | 逻辑测试环境 | Windows + Node.js v24.16.0 + TypeScript 5.9.x |
 
@@ -254,18 +256,31 @@ zhiqi-scene-studio/
 - [录屏脚本与分镜（照着录即可）](docs/录屏脚本与分镜.md)
 - [Git / GitHub 提交指南（提交粒度与取真实哈希）](docs/git提交指南.md)
 - [实际运行截图索引](docs/screenshots/README.md) ｜ [运行录屏说明](docs/demo/README.md) ｜ [演示视频 demo.mp4](docs/demo/demo.mp4)
-- 个人报告草稿位于 `docs/report/`，最终报告按学习通要求单独上传为 `.docx`。
+- 最终个人报告（Word）：[`docs/report/移动应用开发基础-20240611225-王遨攀-期末大作业报告.docx`](docs/report/移动应用开发基础-20240611225-王遨攀-期末大作业报告.docx) ｜ [PDF 预览](docs/report/移动应用开发基础-20240611225-王遨攀-期末大作业报告_预览.pdf)。按学习通要求单独上传 `.docx`。
+
+### 真实 Git 提交记录（本人账号 d1onysus777）
+
+| 短哈希 | 提交说明 |
+|---|---|
+| `6052761` | chore: 初始化栖居工程配置、图标与领域模型及种子数据 |
+| `24ad62c` | feat: 实现规则求值、校验与优先级仲裁引擎及测试 |
+| `50d74aa` | feat: 实现场景服务、存档编解码与本地持久化运行时及测试 |
+| `e294b0e` | feat: 完成四页签界面、规则编辑页与自定义组件 |
+| `d5f115d` | docs: 添加需求说明书、运行证据、演示视频与个人报告草稿 |
+
+以上为报告表4.1所列真实提交；其后 HEAD 还有一次回填 GitHub URL、账号、短哈希和最终报告的文档维护提交。可访问 [GitHub Commit 历史](https://github.com/d1onysus777/zhiqi-scene-studio/commits/main) 核对。
 
 ## 九、提交前必做清单
 
 - [x] **真实构建与运行**：DevEco Studio 26.0.1.450 下 Hvigor 编译打包成功；未签名 HAP 已安装到本机 HarmonyOS 5.0.5(17) 模拟器实际运行。日志见 `docs/build-output.txt` 与 `docs/实机运行与问题修复记录.md`。
 - [x] **模拟器截图**：已取得16张真实运行截图并建立索引；包括总览、规则、编辑、日志优先级跳过、沙盘预设、手动控制、规则启停、新建规则、校验错误、重置确认、重启前后恢复。
 - [x] **实际运行演示视频**：已从运行中的 API17 模拟器采集152帧真实屏幕帧并编码为 [docs/demo/demo.mp4](docs/demo/demo.mp4)（约77秒，低帧率约2.1fps、无配音、H.264）。README 已嵌入；若教师要求高帧率带讲解的 MP4，可按脚本用系统录屏重录覆盖并在报告更新说明。
-- [ ] **把本工程发布到你的 GitHub 仓库**：创建公开/老师可访问的仓库；使用本人 GitHub 账号提交，Commit 说明写清改动；不要把个人无关文件、`node_modules`、`.test-build`、签名文件或密钥上传。
-- [ ] **把真实 GitHub 仓库 URL 和你的 GitHub 用户名填到**：学习通答案处、README 上表、个人报告基本信息表；三处保持一致。
-- [ ] **补齐报告中的 GitHub 项**：运行截图、实机结果、问题与修复已写入报告草稿；仍需填真实 GitHub 用户名、仓库 URL，把表4.1 的【待补 哈希n】换成 GitHub 仓库中的真实短哈希。演示视频链接已在 README；如报告需要也可在图6.1处注明 GitHub README 录屏。
+- [x] **发布到 GitHub 仓库**：已创建 Public 仓库 [d1onysus777/zhiqi-scene-studio](https://github.com/d1onysus777/zhiqi-scene-studio)，`main` 已推送；远端共77个文件，五条功能与文档提交的 GitHub Author 均验证为 `d1onysus777`。
+- [x] **把真实 GitHub 仓库 URL 和用户名填到 README 与个人报告**：两处均已填 `d1onysus777` 与 `https://github.com/d1onysus777/zhiqi-scene-studio`，并与学习通答案处保持一致。
+- [x] **补齐报告中的 GitHub 项**：表4.1已填入 `6052761`、`24ad62c`、`50d74aa`、`e294b0e`、`d5f115d` 真实短哈希；报告已去掉“草稿”并重新导出排版预览，模板提示与待填占位已清零。
+- [ ] **本人完成学习通提交**：把仓库 URL 与 GitHub 用户名填入本次作业答案处，上传最终 Word 报告（`移动应用开发基础-20240611225-王遨攀-期末大作业报告.docx`）。
 - [ ] 按课程要求在截止前提交 **Word 电子版**；打印双面装订交学委/班长（2026-12-31 前交至现教中心404旁边的工程实践中心）。
-- [ ] **小组说明**：如果你实际是组队，请把 `README` / 需求说明书 / 报告草稿中的“独立完成、全部本人负责、小组成员无”改成真实成员与分工；否则保留独立完成。
+- [ ] **小组说明**：当前按独立完成填写；如果你实际是组队，请把 `README` / 需求说明书 / 报告中的“独立完成、全部本人负责、小组成员无”改成真实成员与分工，否则保留独立完成。
 
 ## 十、许可证与使用说明
 

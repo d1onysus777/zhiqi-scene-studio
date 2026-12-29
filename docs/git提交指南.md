@@ -62,4 +62,8 @@ git log --oneline -10
 
 ## 6. 本仓库当前状态
 
-当前目录**尚未执行 `git init` / `git commit` / `git push`**，因为本环境没有你的 GitHub 身份、邮箱与仓库地址。这是有意留给你完成的真实贡献步骤。报告中的哈希全部是醒目的【待补】；不要用占位值直接提交。
+2026-12-30 已实际完成并核验：仓库已公开在 **https://github.com/d1onysus777/zhiqi-scene-studio**，本地为 `main`、remote `origin` 使用 HTTPS，作者提交身份为仓库级 noreply 邮箱 `375226403+d1onysus777@users.noreply.github.com`。
+
+- 功能与文档提交：`6052761`、`24ad62c`、`50d74aa`、`e294b0e`、`d5f115d`；GitHub API 核对每条 Author 均关联账号 `d1onysus777`。
+- 上述短哈希已回填 README 与最终个人报告表4.1，随后以文档元数据回填提交更新 HEAD；远端 `main` 与本地一致，工作区干净。
+- 仍需本人在学习通答案处粘贴仓库 URL 与账号名并上传最终 Word 报告；若之后改动代码，请继续用真实提交并在报告/README 更新对应记录，不要手改历史哈希。
