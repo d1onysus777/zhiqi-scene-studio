@@ -1,4 +1,4 @@
-import { router, promptAction } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   ActionProperty,
   ActionPropertyMeta,
@@ -37,6 +37,8 @@ const UIColorInk: string = '#203830';
 const UIColorMuted: string = '#8A867A';
 const UIColorForest: string = '#1E3A34';
 const UIColorAccent: string = '#E87556';
+const HILOG_DOMAIN: number = 0x5A51;
+const HILOG_TAG: string = 'ZhiQi';
 
 @Entry
 @Component
@@ -59,8 +61,16 @@ struct RuleEditorPage {
 
   aboutToAppear(): void {
     this.devices = this.runtime.snapshot.devices;
-    const params = router.getParams() as RuleEditorParams;
-    const requestedId: string = params !== undefined && params !== null ? params.ruleId : '';
+    let requestedId: string = '';
+    try {
+      const params = this.getUIContext().getRouter().getParams() as RuleEditorParams;
+      if (params !== undefined && params !== null && typeof params.ruleId === 'string') {
+        requestedId = params.ruleId;
+      }
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '读取规则编辑参数失败，按新建处理');
+      requestedId = '';
+    }
     let found: AutomationRule | null = null;
     if (requestedId.length > 0) {
       for (let i = 0; i < this.runtime.snapshot.rules.length; i++) {
@@ -90,7 +100,11 @@ struct RuleEditorPage {
     if (message.length === 0) {
       return;
     }
-    promptAction.showToast({ message: message, duration: 2200 });
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message, duration: 2200 });
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '显示提示消息失败');
+    }
   }
 
   private initNew(): void {
@@ -424,7 +438,7 @@ struct RuleEditorPage {
         return;
       }
       this.toast(result.message);
-      router.back();
+      this.getUIContext().getRouter().back();
     } finally {
       this.saving = false;
     }
@@ -442,7 +456,7 @@ struct RuleEditorPage {
           .padding({ left: 15, right: 15 })
           .borderRadius(18)
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
         Text(this.editingId.length > 0 ? '编辑规则' : '新建规则')
           .fontSize(19)

@@ -1,4 +1,4 @@
-import { router, promptAction } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 import {
   ActionResult,
@@ -31,6 +31,8 @@ const COLOR_INK: string = '#203830';
 const COLOR_MUTED: string = '#8A867A';
 const COLOR_ACCENT: string = '#E87556';
 const COLOR_FOREST: string = '#1E3A34';
+const HILOG_DOMAIN: number = 0x5A51;
+const HILOG_TAG: string = 'ZhiQi';
 
 @Entry
 @Component
@@ -54,8 +56,11 @@ struct Index {
 
   private async loadRuntime(): Promise<void> {
     try {
-      const context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
-      await this.runtime.initialize(context);
+      const hostContext: common.Context | undefined = this.getUIContext().getHostContext();
+      if (hostContext === undefined) {
+        throw new Error('无法获取页面上下文');
+      }
+      await this.runtime.initialize(hostContext as common.UIAbilityContext);
       this.snapshot = this.runtime.snapshot;
       this.seenRevision = this.runtime.revision;
       this.ready = true;
@@ -72,7 +77,12 @@ struct Index {
     if (message.length === 0) {
       return;
     }
-    promptAction.showToast({ message: message, duration: 2000 });
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message, duration: 2000 });
+    } catch (error) {
+      // 提示服务本身不可用时只记录日志，避免递归调用 toast。
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '显示提示消息失败');
+    }
   }
 
   /** 应用一次业务结果：先更新界面，再异步落盘 */
@@ -184,74 +194,99 @@ struct Index {
   }
 
   private openNewRule(): void {
-    router.pushUrl({ url: 'pages/RuleEditorPage', params: new RuleEditorParams('') });
+    this.getUIContext().getRouter()
+      .pushUrl({ url: 'pages/RuleEditorPage', params: new RuleEditorParams('') })
+      .catch(() => {
+        hilog.warn(HILOG_DOMAIN, HILOG_TAG, '打开新建规则页失败');
+        this.toast('打开规则编辑页失败');
+      });
   }
 
   private openEditRule(ruleId: string): void {
-    router.pushUrl({ url: 'pages/RuleEditorPage', params: new RuleEditorParams(ruleId) });
+    this.getUIContext().getRouter()
+      .pushUrl({ url: 'pages/RuleEditorPage', params: new RuleEditorParams(ruleId) })
+      .catch(() => {
+        hilog.warn(HILOG_DOMAIN, HILOG_TAG, '打开编辑规则页失败');
+        this.toast('打开规则编辑页失败');
+      });
   }
 
   private confirmDeleteRule(rule: AutomationRule): void {
-    AlertDialog.show({
-      title: '删除规则',
-      message: '确定删除「' + rule.name + '」吗？该操作不会撤销已经执行的动作。',
-      autoCancel: true,
-      alignment: DialogAlignment.Center,
-      primaryButton: {
-        value: '取消',
-        action: () => {
+    try {
+      this.getUIContext().showAlertDialog({
+        title: '删除规则',
+        message: '确定删除「' + rule.name + '」吗？该操作不会撤销已经执行的动作。',
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        primaryButton: {
+          value: '取消',
+          action: () => {
+          }
+        },
+        secondaryButton: {
+          value: '删除',
+          fontColor: '#B5523B',
+          action: () => {
+            this.apply(SceneService.deleteRule(this.snapshot, rule.id));
+          }
         }
-      },
-      secondaryButton: {
-        value: '删除',
-        fontColor: '#B5523B',
-        action: () => {
-          this.apply(SceneService.deleteRule(this.snapshot, rule.id));
-        }
-      }
-    });
+      });
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '打开删除确认框失败');
+      this.toast('打开确认对话框失败');
+    }
   }
 
   private confirmClearLogs(): void {
-    AlertDialog.show({
-      title: '清空执行记录',
-      message: '清空后无法恢复，设备与规则状态不受影响。',
-      autoCancel: true,
-      alignment: DialogAlignment.Center,
-      primaryButton: {
-        value: '取消',
-        action: () => {
+    try {
+      this.getUIContext().showAlertDialog({
+        title: '清空执行记录',
+        message: '清空后无法恢复，设备与规则状态不受影响。',
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        primaryButton: {
+          value: '取消',
+          action: () => {
+          }
+        },
+        secondaryButton: {
+          value: '清空',
+          fontColor: '#B5523B',
+          action: () => {
+            this.apply(SceneService.clearLogs(this.snapshot));
+          }
         }
-      },
-      secondaryButton: {
-        value: '清空',
-        fontColor: '#B5523B',
-        action: () => {
-          this.apply(SceneService.clearLogs(this.snapshot));
-        }
-      }
-    });
+      });
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '打开清空确认框失败');
+      this.toast('打开确认对话框失败');
+    }
   }
 
   private confirmReset(): void {
-    AlertDialog.show({
-      title: '恢复初始沙盘',
-      message: '将恢复 5 台设备、6 条演示规则和默认环境，并清空执行记录。确定继续吗？',
-      autoCancel: true,
-      alignment: DialogAlignment.Center,
-      primaryButton: {
-        value: '取消',
-        action: () => {
+    try {
+      this.getUIContext().showAlertDialog({
+        title: '恢复初始沙盘',
+        message: '将恢复 5 台设备、6 条演示规则和默认环境，并清空执行记录。确定继续吗？',
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        primaryButton: {
+          value: '取消',
+          action: () => {
+          }
+        },
+        secondaryButton: {
+          value: '恢复',
+          fontColor: '#B5523B',
+          action: () => {
+            this.apply(SceneService.resetAll(Date.now()));
+          }
         }
-      },
-      secondaryButton: {
-        value: '恢复',
-        fontColor: '#B5523B',
-        action: () => {
-          this.apply(SceneService.resetAll(Date.now()));
-        }
-      }
-    });
+      });
+    } catch (error) {
+      hilog.warn(HILOG_DOMAIN, HILOG_TAG, '打开重置确认框失败');
+      this.toast('打开确认对话框失败');
+    }
   }
 
   private setTemperature(value: number): void {
