@@ -1,5 +1,7 @@
 # 栖居 · 智能场景工坊
 
+[![Node Logic Tests](https://github.com/d1onysus777/zhiqi-scene-studio/actions/workflows/node-tests.yml/badge.svg)](https://github.com/d1onysus777/zhiqi-scene-studio/actions/workflows/node-tests.yml)
+
 > 《移动应用开发基础》期末大作业 —— 主题三：智能场景规则编排与交互仿真系统  
 > 一句话：把“温度高就开空调、深夜就助眠、离家就节能”变成一套**真实执行、可编排、可追溯、重启不丢**的场景规则。
 
@@ -175,11 +177,14 @@ hdc -t 127.0.0.1:5555 shell aa start -a EntryAbility -b com.example.zhiqi
 cd zhiqi-scene-studio
 npm install
 npm test
+# 可选：输出 Node 内置覆盖率报告
+npm run test:coverage
 ```
 
 - 编译：`tsconfig.test.json` 只编译 `entry/src/main/ets/domain/**/*.ts` 与 `tests/**/*.test.ts` 到 `.test-build/`。
 - 运行：Node 内置 test runner，入口 `tests/all.test.ts`，真实测试文件 5 个：`rule_engine.test.ts`、`validator.test.ts`、`formatters.test.ts`、`scene_service.test.ts`、`codec.test.ts`。
 - **最近一次实际结果（2026-12-23）：49 tests, 49 pass, 0 fail。** 原始输出保存于 [docs/test-output.txt](docs/test-output.txt)。
+- **自动化门禁**：`.github/workflows/node-tests.yml` 在 pull_request（目标 main）与 push main 时自动执行 `npm ci`、`npm test` 并输出 `npm run test:coverage`；Actions 只跑纯逻辑测试，HAP 仍由本机 DevEco 构建验证。
 
 > 这 49 项是纯业务逻辑的设备无关测试，**不等同于 DevEco 真机/UI 测试**。本项目另外已在 DevEco 模拟器上完成真实界面与持久化走查，16张实际截图见上；两类证据在报告中分别标注、不互相替代。Node 项目依赖产生的 `node_modules`/`.test-build` 已清理，重新跑测试前执行 `npm install` 即可。
 
