@@ -1,15 +1,14 @@
 # DevEco Hvigor 实际构建输出（最终通过版本）
 
-- 日期：2026-12-23
+- 日期：2026-12-30
 - IDE：DevEco Studio 26.0.1.450（内置 HarmonyOS SDK API 26.0.1.130）
 - Hvigor：6.26.22
 - 命令：hvigorw assembleHap --mode module -p product=default -p module=entry@default -p buildMode=debug --no-daemon
 - 工程目标：compatibleSdkVersion=5.0.5(17)
 - 结果：BUILD SUCCESSFUL；生成 entry-default-unsigned.hap（未配置 signingConfigs，仅用于本机模拟器调试）
-- 说明：日志中 deprecation 警告均非错误，未阻止打包；当前实现已在该构建上实际安装运行。
+- 告警：完整重编译后弃用 API 告警为 0；剩余 4 条均为 PreferencesRepository 的 getPreferences/get/put/flush “可能抛异常”提示，读写失败由调用链捕获。targetSdkVersion 未显式配置与未签名提示不阻止打包。
 
 ```text
-
 hvigorw.bat : > hvigor WARN: The project has not explicitly set the 'targetSdkVersion' version at build-profile.js
 on5. It is recommended to configure it. Reference: https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-hv
 igor-build-profile-app#section45865492619
@@ -18,32 +17,32 @@ At C:\Users\Dionysus\Documents\deepseek-harness\default-workspace\_analysis\hvig
 +        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (> hvigor W...5865492619:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
-> hvigor UP-TO-DATE :entry:default@PreBuild...  
-> hvigor Finished :entry:default@CreateModuleInfo... after 2 ms 
-> hvigor UP-TO-DATE :entry:default@GenerateMetadata...  
-> hvigor Finished :entry:default@ConfigureCmake... after 1 ms 
-> hvigor UP-TO-DATE :entry:default@MergeProfile...  
-> hvigor UP-TO-DATE :entry:default@CreateBuildProfile...  
-> hvigor Finished :entry:default@PreCheckSyscap... after 1 ms 
-> hvigor UP-TO-DATE :entry:default@GeneratePkgContextInfo...  
-> hvigor Finished :entry:default@GeneratePkgSdkInfo... after 3 ms 
-> hvigor Finished :entry:default@ProcessIntegratedHsp... after 2 ms 
-> hvigor Finished :entry:default@BuildNativeWithCmake... after 1 ms 
-> hvigor UP-TO-DATE :entry:default@MakePackInfo...  
-> hvigor Finished :entry:default@SyscapTransform... after 16 ms 
-> hvigor UP-TO-DATE :entry:default@ProcessProfile...  
-> hvigor UP-TO-DATE :entry:default@ProcessRouterMap...  
-> hvigor UP-TO-DATE :entry:default@ProcessShareConfig...  
-> hvigor Finished :entry:default@ProcessStartupConfig... after 3 ms 
-> hvigor Finished :entry:default@BuildNativeWithNinja... after 1 ms 
-> hvigor UP-TO-DATE :entry:default@ProcessResource...  
-> hvigor UP-TO-DATE :entry:default@GenerateLoaderJson...  
-> hvigor UP-TO-DATE :entry:default@ProcessLibs...  
-> hvigor UP-TO-DATE :entry:default@CompileResource...  
-> hvigor UP-TO-DATE :entry:default@DoNativeStrip...  
-> hvigor Finished :entry:default@BuildJS... after 4 ms 
-> hvigor UP-TO-DATE :entry:default@CacheNativeLibs...  
+
+> hvigor UP-TO-DATE :entry:default@PreBuild...
+> hvigor Finished :entry:default@CreateModuleInfo... after 3 ms
+> hvigor UP-TO-DATE :entry:default@GenerateMetadata...
+> hvigor Finished :entry:default@ConfigureCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:default@MergeProfile...
+> hvigor UP-TO-DATE :entry:default@CreateBuildProfile...
+> hvigor Finished :entry:default@PreCheckSyscap... after 1 ms
+> hvigor UP-TO-DATE :entry:default@GeneratePkgContextInfo...
+> hvigor Finished :entry:default@GeneratePkgSdkInfo... after 4 ms
+> hvigor Finished :entry:default@ProcessIntegratedHsp... after 2 ms
+> hvigor Finished :entry:default@BuildNativeWithCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:default@MakePackInfo...
+> hvigor Finished :entry:default@SyscapTransform... after 20 ms
+> hvigor UP-TO-DATE :entry:default@ProcessProfile...
+> hvigor UP-TO-DATE :entry:default@ProcessRouterMap...
+> hvigor UP-TO-DATE :entry:default@ProcessShareConfig...
+> hvigor Finished :entry:default@ProcessStartupConfig... after 3 ms
+> hvigor Finished :entry:default@BuildNativeWithNinja... after 1 ms
+> hvigor UP-TO-DATE :entry:default@ProcessResource...
+> hvigor UP-TO-DATE :entry:default@GenerateLoaderJson...
+> hvigor UP-TO-DATE :entry:default@ProcessLibs...
+> hvigor UP-TO-DATE :entry:default@CompileResource...
+> hvigor UP-TO-DATE :entry:default@DoNativeStrip...
+> hvigor Finished :entry:default@BuildJS... after 6 ms
+> hvigor UP-TO-DATE :entry:default@CacheNativeLibs...
 > hvigor WARN: WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspac
 e/zhiqi-scene-studio/entry/src/main/ets/service/PreferencesRepository.ets:24:25
  Function may throw exceptions. Special handling is required.
@@ -60,91 +59,19 @@ WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-work
 /entry/src/main/ets/service/PreferencesRepository.ets:42:20
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:57:48
- 'getContext' has been deprecated.
 
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:75:18
- 'showToast' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:75:18
- Function may throw exceptions. Special handling is required.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:187:12
- 'pushUrl' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:187:12
- Function may throw exceptions. Special handling is required.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:191:12
- 'pushUrl' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:191:12
- Function may throw exceptions. Special handling is required.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:195:5
- 'AlertDialog' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:195:17
- 'show' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:216:5
- 'AlertDialog' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:216:17
- 'show' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:237:5
- 'AlertDialog' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/Index.ets:237:17
- 'show' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/RuleEditorPage.ets:61:27
- 'getParams' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/RuleEditorPage.ets:92:18
- 'showToast' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/RuleEditorPage.ets:92:18
- Function may throw exceptions. Special handling is required.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/RuleEditorPage.ets:415:12
- 'back' has been deprecated.
-
-WARN: ArkTS:WARN File: C:/Users/Dionysus/Documents/deepseek-harness/default-workspace/zhiqi-scene-studio
-/entry/src/main/ets/pages/RuleEditorPage.ets:430:20
- 'back' has been deprecated.
-
-
-> hvigor Finished :entry:default@CompileArkTS... after 5 s 138 ms 
-> hvigor UP-TO-DATE :entry:default@GeneratePkgModuleJson...  
-> hvigor Finished :entry:default@ProcessCompiledResources... after 1 ms 
-> hvigor Finished :entry:default@PackageHap... after 587 ms 
-> hvigor Finished :entry:default@PackingCheck... after 7 ms 
+> hvigor Finished :entry:default@CompileArkTS... after 7 s 424 ms
+> hvigor UP-TO-DATE :entry:default@GeneratePkgModuleJson...
+> hvigor Finished :entry:default@ProcessCompiledResources... after 1 ms
+> hvigor Finished :entry:default@PackageHap... after 673 ms
+> hvigor Finished :entry:default@PackingCheck... after 12 ms
 > hvigor WARN: Will skip sign 'hos_hap'. No signingConfigs profile is configured in current project.
              If needed, configure the signingConfigs in C:\Users\Dionysus\Documents\deepseek-harness\default-workspace\
 zhiqi-scene-studio\build-profile.json5.
-> hvigor Finished :entry:default@SignHap... after 3 ms 
-> hvigor Finished :entry:default@CollectDebugSymbol... after 1 ms 
-> hvigor Finished :entry:assembleHap... after 1 ms 
-> hvigor BUILD SUCCESSFUL in 10 s 308 ms 
+> hvigor Finished :entry:default@SignHap... after 4 ms
+> hvigor Finished :entry:default@CollectDebugSymbol... after 3 ms
+> hvigor Finished :entry:assembleHap... after 1 ms
+> hvigor BUILD SUCCESSFUL in 14 s 49 ms
 
 33 tasks in total: 17 executed, 16 up-to-date
 ```
