@@ -26,19 +26,6 @@ export interface SnapshotDecodeResult {
   message: string;
 }
 
-function isStringArray(value: Object): boolean {
-  if (!Array.isArray(value)) {
-    return false;
-  }
-  const array: Object[] = value as Object[];
-  for (let i = 0; i < array.length; i++) {
-    if (typeof array[i] !== 'string') {
-      return false;
-    }
-  }
-  return true;
-}
-
 function validLogAction(action: LogAction): boolean {
   if (action === null || action === undefined || typeof action !== 'object') {
     return false;

@@ -73,20 +73,6 @@ function copyAction(action: RuleAction): RuleAction {
   return { id: action.id, deviceId: action.deviceId, property: action.property, value: action.value };
 }
 
-function copyRuleWith(rule: AutomationRule, conditions: RuleCondition[], actions: RuleAction[]): AutomationRule {
-  return {
-    id: rule.id,
-    name: rule.name,
-    enabled: rule.enabled,
-    matchMode: rule.matchMode,
-    priority: rule.priority,
-    conditions: conditions,
-    actions: actions,
-    createdAt: rule.createdAt,
-    updatedAt: rule.updatedAt
-  };
-}
-
 function sameEnvironment(a: EnvironmentState, b: EnvironmentState): boolean {
   return a.temperature === b.temperature && a.humidity === b.humidity &&
     a.illuminance === b.illuminance && a.hour === b.hour && a.occupied === b.occupied;
