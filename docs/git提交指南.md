@@ -64,6 +64,7 @@ git log --oneline -10
 
 2026-12-30 已实际完成并核验：仓库已公开在 **https://github.com/d1onysus777/zhiqi-scene-studio**，本地为 `main`、remote `origin` 使用 HTTPS，作者提交身份为仓库级 noreply 邮箱 `375226403+d1onysus777@users.noreply.github.com`。
 
-- 功能与文档提交：`6052761`、`24ad62c`、`50d74aa`、`e294b0e`、`d5f115d`；GitHub API 核对每条 Author 均关联账号 `d1onysus777`。
-- 上述短哈希已回填 README 与最终个人报告表4.1，随后以文档元数据回填提交更新 HEAD；远端 `main` 与本地一致，工作区干净。
-- 仍需本人在学习通答案处粘贴仓库 URL 与账号名并上传最终 Word 报告；若之后改动代码，请继续用真实提交并在报告/README 更新对应记录，不要手改历史哈希。
+- 初版功能/文档提交：`6052761`、`24ad62c`、`50d74aa`、`e294b0e`、`d5f115d`。
+- 2026-12-30 后续有效代码/测试/CI/重构提交：`b8607ef`（CI 门禁）、`d221cec`（SceneRuntime 写队列）、`f0e21b3`（规则编辑页保存重试）、`1fe27dd`（领域边界测试）、`c11f987`（仲裁排序下标）、`220209b`（ArkUI API 迁移到 UIContext）、`f1c2b04`（页面组件拆分）。这些提交分别通过 PR #1–#4 在 CI 通过后以 merge commit 合并，合并分支已删除；GitHub API 核对 Author 均关联 `d1onysus777`。
+- README 与最终个人报告表4.1 已回填上述 12 条有效提交短哈希；merge commit、初始文档元数据提交和最终文档同步提交不重复计入有效代码贡献。远端 `main` 与本地一致，工作区干净。
+- 仍需本人在学习通答案处粘贴仓库 URL 与账号名并上传最终 Word 报告；若之后改动代码，请继续用真实提交并在报告/README 更新对应记录，不要手改历史哈希或伪造提交。
